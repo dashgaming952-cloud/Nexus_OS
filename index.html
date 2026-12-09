@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/modules.css" />
   <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="stylesheet" href="css/ai.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -33,7 +32,6 @@
             <li><button type="button" class="nav-item-btn" data-route="dashboard"><span class="nav-item-left"><span class="nav-label">Dashboard</span></span></button></li>
             <li><button type="button" class="nav-item-btn" data-route="lab"><span class="nav-item-left"><span class="nav-label">Practical Laboratory</span></span></button></li>
             <li><button type="button" class="nav-item-btn" data-route="playground"><span class="nav-item-left"><span class="nav-label">Algorithm Playground</span></span></button></li>
-            <li><button type="button" class="nav-item-btn" data-route="ai-tutor"><span class="nav-item-left"><span class="nav-label">NEXUS AI Tutor</span></span></button></li>
           </ul>
         </div>
 
@@ -93,15 +91,6 @@
   </div>
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-  <button type="button" id="ai-fab" class="ai-fab" aria-expanded="false" aria-controls="ai-drawer" title="Open NEXUS AI Tutor">
-    <span class="ai-dot"></span>
-    <span>NEXUS AI</span>
-  </button>
-  <div id="ai-drawer-backdrop" class="ai-drawer-backdrop hidden" aria-hidden="true"></div>
-  <aside id="ai-drawer" class="ai-drawer hidden" aria-label="NEXUS AI Assistant">
-    <div id="ai-drawer-mount" class="ai-drawer-mount"></div>
-  </aside>
 
   <script>
     if (window.location.protocol === 'file:') {

@@ -12,7 +12,6 @@ const ROUTE_TITLES = {
   'module-5': 'Module 05: File Systems & Disk Scheduling',
   lab: 'Practical Laboratory',
   playground: 'Algorithm Playground',
-  'ai-tutor': 'NEXUS AI Tutor',
   progress: 'Progress Tracker',
   settings: 'Settings'
 };

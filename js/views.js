@@ -17,12 +17,6 @@ import {
   resetProgress,
   exportStateJSON
 } from './storage.js';
-import {
-  loadAIConfig,
-  saveAIConfig,
-  clearAIConfig,
-  testGeminiConnection
-} from './ai/nexus-ai-service.js';
 import { navigateTo, escapeHTML, showToast } from './navigation.js';
 import {
   fcfs,
@@ -477,17 +471,16 @@ export function renderProgressView(container) {
 
 export function renderSettingsView(container) {
   const s = getSettings();
-  const aiCfg = loadAIConfig();
 
   container.innerHTML = `
     <div class="page-header">
       <div>
         <h1>Settings & Local Storage</h1>
-        <p>Configure appearance, simulation speed, Gemini AI session credentials, and local browser storage.</p>
+        <p>Configure appearance, simulation speed, and manage local browser storage.</p>
       </div>
     </div>
 
-    <div class="grid-2" style="margin-bottom:20px;">
+    <div class="grid-2">
       <div class="card">
         <h3 class="card-title">Preferences</h3>
         <div class="form-group" style="margin-top:12px;">
@@ -532,52 +525,6 @@ export function renderSettingsView(container) {
         <button type="button" class="btn btn-danger btn-sm" id="set-reset">Reset All Progress</button>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h3 class="card-title">NEXUS AI — Gemini API Configuration</h3>
-          <p class="card-subtitle">Uses Cloudflare Worker Secrets (<code>/api/gemini</code>) by default, with optional session override.</p>
-        </div>
-        <span class="badge ${aiCfg.endpoint === '/api/gemini' || aiCfg.keys.length ? 'badge-success' : 'badge-warning'}" id="ai-cfg-badge">
-          ${aiCfg.endpoint === '/api/gemini' ? 'CLOUDFLARE SECRETS (/api/gemini)' : aiCfg.keys.length ? `${aiCfg.keys.length} SESSION KEY(S)` : 'NO KEY SET'}
-        </span>
-      </div>
-
-      <div class="callout callout-info" style="margin-bottom:14px;">
-        <strong>Production Mode Active:</strong> When deployed on Cloudflare Workers, NEXUS AI automatically calls
-        <code>/api/gemini</code>, which reads your <code>GEMINI_API_KEY_1..3</code> from <strong>Cloudflare Secrets</strong>
-        with automatic fallback—no browser API key entry required.
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label" for="ai-model-select">Gemini Model</label>
-          <select id="ai-model-select" class="form-select">
-            <option value="gemini-3-flash-preview" ${aiCfg.model === 'gemini-3-flash-preview' ? 'selected' : ''}>gemini-3-flash-preview (Recommended)</option>
-            <option value="gemini-3.5-flash-lite" ${aiCfg.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite</option>
-            <option value="gemini-3-pro-preview" ${aiCfg.model === 'gemini-3-pro-preview' ? 'selected' : ''}>gemini-3-pro-preview</option>
-            <option value="gemini-3.5-flash" ${aiCfg.model === 'gemini-3.5-flash' ? 'selected' : ''}>gemini-3.5-flash</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="ai-endpoint-input">API Endpoint URL</label>
-          <input id="ai-endpoint-input" class="form-input mono" value="${escapeHTML(aiCfg.endpoint)}" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="ai-keys-input">Optional Local Session Key(s) — only needed if overriding endpoint to direct Google API</label>
-        <textarea id="ai-keys-input" class="form-textarea mono" rows="2" placeholder="Leave blank when using Cloudflare Secrets (/api/gemini)...">${escapeHTML(aiCfg.keys.join('\n'))}</textarea>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="ai-cfg-save">Save for Session</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="ai-cfg-test">Test API Connection</button>
-        <button type="button" class="btn btn-danger btn-sm" id="ai-cfg-clear">Reset to /api/gemini</button>
-      </div>
-      <div id="ai-cfg-status" style="margin-top:12px;"></div>
-    </div>
   `;
 
   document.getElementById('set-save').onclick = () => {
@@ -595,52 +542,5 @@ export function renderSettingsView(container) {
       window.dispatchEvent(new CustomEvent('nexus:progress-updated'));
       showToast('Progress has been reset.');
     }
-  };
-
-  const syncBadge = cfg => {
-    const badge = document.getElementById('ai-cfg-badge');
-    if (badge) {
-      const ok = cfg.endpoint === '/api/gemini' || cfg.keys.length > 0;
-      badge.className = `badge ${ok ? 'badge-success' : 'badge-warning'}`;
-      badge.textContent = cfg.endpoint === '/api/gemini'
-        ? 'CLOUDFLARE SECRETS (/api/gemini)'
-        : cfg.keys.length
-        ? `${cfg.keys.length} SESSION KEY(S)`
-        : 'NO KEY SET';
-    }
-  };
-
-  document.getElementById('ai-cfg-save').onclick = () => {
-    const keys = document.getElementById('ai-keys-input').value;
-    const model = document.getElementById('ai-model-select').value;
-    const endpoint = document.getElementById('ai-endpoint-input').value;
-    const saved = saveAIConfig({ keys, model, endpoint });
-    syncBadge(saved);
-    document.getElementById('ai-cfg-status').innerHTML =
-      `<div class="callout callout-info">Saved ${saved.keys.length} key(s) for this browser session.</div>`;
-    showToast('Gemini API settings saved for this session.');
-  };
-
-  document.getElementById('ai-cfg-test').onclick = async () => {
-    const keys = document.getElementById('ai-keys-input').value;
-    const model = document.getElementById('ai-model-select').value;
-    const endpoint = document.getElementById('ai-endpoint-input').value;
-    const saved = saveAIConfig({ keys, model, endpoint });
-    syncBadge(saved);
-    const statusEl = document.getElementById('ai-cfg-status');
-    statusEl.innerHTML = '<div class="callout">Testing Gemini API connection...</div>';
-    const res = await testGeminiConnection();
-    statusEl.innerHTML = `<div class="callout ${res.ok ? 'callout-info' : 'callout-warning'}">${escapeHTML(res.message)}</div>`;
-  };
-
-  document.getElementById('ai-cfg-clear').onclick = () => {
-    clearAIConfig();
-    const fresh = loadAIConfig();
-    document.getElementById('ai-keys-input').value = '';
-    document.getElementById('ai-endpoint-input').value = fresh.endpoint;
-    syncBadge(fresh);
-    document.getElementById('ai-cfg-status').innerHTML =
-      '<div class="callout">Reset to default Cloudflare Secrets proxy (<code>/api/gemini</code>).</div>';
-    showToast('Reset to /api/gemini.');
   };
 }
