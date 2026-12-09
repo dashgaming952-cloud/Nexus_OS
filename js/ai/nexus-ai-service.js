@@ -15,7 +15,8 @@ import { formatContextForPrompt } from './nexus-ai-context.js';
 const CRED_STORAGE_KEY = 'nexus_ai_credentials_session_v1';
 const CHAT_STORAGE_KEY = 'nexus_ai_conversations_session_v1';
 
-const DEFAULT_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const DEFAULT_ENDPOINT = '/api/gemini';
+const DIRECT_GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const DEFAULT_MODEL = 'gemini-2.5-flash';
 const MAX_HISTORY_TURNS = 16;
 
@@ -80,7 +81,7 @@ export function clearAIConfig() {
 
 export function hasConfiguredCredentials() {
   const cfg = loadAIConfig();
-  return cfg.keys.length > 0 || cfg.endpoint !== DEFAULT_ENDPOINT;
+  return cfg.endpoint === DEFAULT_ENDPOINT || cfg.keys.length > 0 || cfg.endpoint !== DIRECT_GEMINI_ENDPOINT;
 }
 
 /* ==========================================================================
@@ -157,7 +158,9 @@ export function clearActiveConversation() {
 
 function buildEndpointUrl(endpoint, model) {
   const cleanBase = endpoint.replace(/\/+$/, '');
-  if (cleanBase.endsWith(':generateContent')) return cleanBase;
+  if (cleanBase === DEFAULT_ENDPOINT || cleanBase.endsWith('/api/gemini') || cleanBase.endsWith(':generateContent')) {
+    return cleanBase;
+  }
   return `${cleanBase}/${encodeURIComponent(model)}:generateContent`;
 }
 
@@ -226,8 +229,8 @@ export async function sendMessageToGemini(userText, historyMessages = [], signal
   }
 
   const cfg = loadAIConfig();
-  const isCustomProxy = cfg.endpoint !== DEFAULT_ENDPOINT;
-  if (cfg.keys.length === 0 && !isCustomProxy) {
+  const isWorkerProxy = cfg.endpoint === DEFAULT_ENDPOINT || cfg.endpoint.endsWith('/api/gemini');
+  if (cfg.keys.length === 0 && !isWorkerProxy && cfg.endpoint === DIRECT_GEMINI_ENDPOINT) {
     throw new Error('NO_API_KEY: No Gemini API key is configured for this session. Open Settings to add your key(s).');
   }
 
@@ -250,6 +253,7 @@ export async function sendMessageToGemini(userText, historyMessages = [], signal
   };
 
   const payload = {
+    ...(isWorkerProxy ? { model: cfg.model } : {}),
     system_instruction: {
       parts: [{ text: NEXUS_AI_SYSTEM_INSTRUCTION }]
     },
@@ -260,7 +264,7 @@ export async function sendMessageToGemini(userText, historyMessages = [], signal
     }
   };
 
-  const keysToTry = cfg.keys.length > 0 ? cfg.keys : [null];
+  const keysToTry = isWorkerProxy || cfg.keys.length === 0 ? [null] : cfg.keys;
   const failures = [];
 
   for (let i = 0; i < keysToTry.length; i++) {
@@ -292,18 +296,19 @@ export async function sendMessageToGemini(userText, historyMessages = [], signal
 
 export async function testGeminiConnection() {
   const cfg = loadAIConfig();
-  const isCustomProxy = cfg.endpoint !== DEFAULT_ENDPOINT;
-  if (cfg.keys.length === 0 && !isCustomProxy) {
+  const isWorkerProxy = cfg.endpoint === DEFAULT_ENDPOINT || cfg.endpoint.endsWith('/api/gemini');
+  if (cfg.keys.length === 0 && !isWorkerProxy && cfg.endpoint === DIRECT_GEMINI_ENDPOINT) {
     return { ok: false, message: 'No API key entered. Paste at least one Gemini API key first.' };
   }
 
   const url = buildEndpointUrl(cfg.endpoint, cfg.model);
   const payload = {
+    ...(isWorkerProxy ? { model: cfg.model } : {}),
     contents: [{ role: 'user', parts: [{ text: 'Reply with exactly: NEXUS_OK' }] }],
     generationConfig: { maxOutputTokens: 20 }
   };
 
-  const keysToTry = cfg.keys.length > 0 ? cfg.keys : [null];
+  const keysToTry = isWorkerProxy || cfg.keys.length === 0 ? [null] : cfg.keys;
   const results = [];
 
   for (let i = 0; i < keysToTry.length; i++) {

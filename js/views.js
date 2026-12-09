@@ -537,22 +537,17 @@ export function renderSettingsView(container) {
       <div class="card-header">
         <div>
           <h3 class="card-title">NEXUS AI — Gemini API Configuration</h3>
-          <p class="card-subtitle">Stored only in <code>sessionStorage</code> for this browser tab session.</p>
+          <p class="card-subtitle">Uses Cloudflare Worker Secrets (<code>/api/gemini</code>) by default, with optional session override.</p>
         </div>
-        <span class="badge ${aiCfg.keys.length ? 'badge-success' : 'badge-warning'}" id="ai-cfg-badge">
-          ${aiCfg.keys.length ? `${aiCfg.keys.length} KEY(S) ACTIVE` : 'NO KEY SET'}
+        <span class="badge ${aiCfg.endpoint === '/api/gemini' || aiCfg.keys.length ? 'badge-success' : 'badge-warning'}" id="ai-cfg-badge">
+          ${aiCfg.endpoint === '/api/gemini' ? 'CLOUDFLARE SECRETS (/api/gemini)' : aiCfg.keys.length ? `${aiCfg.keys.length} SESSION KEY(S)` : 'NO KEY SET'}
         </span>
       </div>
 
-      <div class="callout callout-warning" style="margin-bottom:14px;">
-        <strong>Prototype Security Notice:</strong> Browser-based API keys are visible in client memory/DevTools and are
-        <strong>not suitable for a public production deployment</strong>. Keys are never saved to <code>localStorage</code>
-        and are cleared when this tab closes. For production, point the API Endpoint URL below to a secure server-side proxy.
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="ai-keys-input">Gemini API Key(s) — one per line for automatic fallback (Key 1 → Key 2 → Key 3)</label>
-        <textarea id="ai-keys-input" class="form-textarea mono" rows="3" placeholder="Paste your Gemini API key(s) here...">${escapeHTML(aiCfg.keys.join('\n'))}</textarea>
+      <div class="callout callout-info" style="margin-bottom:14px;">
+        <strong>Production Mode Active:</strong> When deployed on Cloudflare Workers, NEXUS AI automatically calls
+        <code>/api/gemini</code>, which reads your <code>GEMINI_API_KEY_1..3</code> from <strong>Cloudflare Secrets</strong>
+        with automatic fallback—no browser API key entry required.
       </div>
 
       <div class="form-row">
@@ -565,15 +560,20 @@ export function renderSettingsView(container) {
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="ai-endpoint-input">API Endpoint Base URL (or Proxy URL)</label>
+          <label class="form-label" for="ai-endpoint-input">API Endpoint URL</label>
           <input id="ai-endpoint-input" class="form-input mono" value="${escapeHTML(aiCfg.endpoint)}" />
         </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ai-keys-input">Optional Local Session Key(s) — only needed if overriding endpoint to direct Google API</label>
+        <textarea id="ai-keys-input" class="form-textarea mono" rows="2" placeholder="Leave blank when using Cloudflare Secrets (/api/gemini)...">${escapeHTML(aiCfg.keys.join('\n'))}</textarea>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
         <button type="button" class="btn btn-primary btn-sm" id="ai-cfg-save">Save for Session</button>
         <button type="button" class="btn btn-secondary btn-sm" id="ai-cfg-test">Test API Connection</button>
-        <button type="button" class="btn btn-danger btn-sm" id="ai-cfg-clear">Remove Key(s)</button>
+        <button type="button" class="btn btn-danger btn-sm" id="ai-cfg-clear">Reset to /api/gemini</button>
       </div>
       <div id="ai-cfg-status" style="margin-top:12px;"></div>
     </div>
@@ -599,8 +599,13 @@ export function renderSettingsView(container) {
   const syncBadge = cfg => {
     const badge = document.getElementById('ai-cfg-badge');
     if (badge) {
-      badge.className = `badge ${cfg.keys.length ? 'badge-success' : 'badge-warning'}`;
-      badge.textContent = cfg.keys.length ? `${cfg.keys.length} KEY(S) ACTIVE` : 'NO KEY SET';
+      const ok = cfg.endpoint === '/api/gemini' || cfg.keys.length > 0;
+      badge.className = `badge ${ok ? 'badge-success' : 'badge-warning'}`;
+      badge.textContent = cfg.endpoint === '/api/gemini'
+        ? 'CLOUDFLARE SECRETS (/api/gemini)'
+        : cfg.keys.length
+        ? `${cfg.keys.length} SESSION KEY(S)`
+        : 'NO KEY SET';
     }
   };
 
@@ -629,10 +634,12 @@ export function renderSettingsView(container) {
 
   document.getElementById('ai-cfg-clear').onclick = () => {
     clearAIConfig();
+    const fresh = loadAIConfig();
     document.getElementById('ai-keys-input').value = '';
-    syncBadge(loadAIConfig());
+    document.getElementById('ai-endpoint-input').value = fresh.endpoint;
+    syncBadge(fresh);
     document.getElementById('ai-cfg-status').innerHTML =
-      '<div class="callout">API key(s) removed from sessionStorage.</div>';
-    showToast('Gemini API key(s) removed.');
+      '<div class="callout">Reset to default Cloudflare Secrets proxy (<code>/api/gemini</code>).</div>';
+    showToast('Reset to /api/gemini.');
   };
 }
