@@ -13,7 +13,7 @@
 import { formatContextForPrompt } from './nexus-ai-context.js';
 
 const CRED_STORAGE_KEY = 'nexus_ai_credentials_session_v2';
-const CHAT_STORAGE_KEY = 'nexus_ai_conversations_session_v1';
+const CHAT_STORAGE_KEY = 'nexus_ai_conversations_session_v2';
 
 const DEFAULT_ENDPOINT = '/api/gemini';
 const DIRECT_GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
