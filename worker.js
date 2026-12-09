@@ -34,14 +34,17 @@ function jsonResponse(body, status = 200) {
 }
 
 async function handleGeminiProxy(request, env) {
+  const keys = collectSecretKeys(env);
+  if (request.method === 'GET') {
+    return jsonResponse({ ok: keys.length > 0, keysConfigured: keys.length }, 200);
+  }
   if (request.method !== 'POST') {
     return jsonResponse({ error: { message: 'Method not allowed. Use POST.' } }, 405);
   }
 
-  const keys = collectSecretKeys(env);
   if (keys.length === 0) {
     return jsonResponse(
-      { error: { message: 'No Gemini API keys configured in Cloudflare Secrets (set GEMINI_API_KEY_1..3).' } },
+      { error: { message: 'No Gemini API keys configured in Cloudflare Secrets (set GEMINI_API_KEY_1..3 and redeploy).' } },
       500
     );
   }
@@ -105,10 +108,14 @@ async function handleGeminiProxy(request, env) {
 
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/gemini') {
-      return handleGeminiProxy(request, env);
+    try {
+      const url = new URL(request.url);
+      if (url.pathname === '/api/gemini') {
+        return await handleGeminiProxy(request, env);
+      }
+      return await env.ASSETS.fetch(request);
+    } catch (err) {
+      return jsonResponse({ error: { message: err?.message || 'Unexpected Worker error.' } }, 500);
     }
-    return env.ASSETS.fetch(request);
   }
 };
