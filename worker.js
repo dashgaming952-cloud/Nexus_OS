@@ -5,7 +5,9 @@
  */
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const ALLOWED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']);
+const DEFAULT_MODEL = 'gemini-3-flash-preview';
+const FALLBACK_MODEL = 'gemini-2.5-flash';
+const MODEL_PATTERN = /^gemini-[a-z0-9.-]+$/i;
 
 function collectSecretKeys(env) {
   const keys = [];
@@ -51,41 +53,47 @@ async function handleGeminiProxy(request, env) {
     return jsonResponse({ error: { message: 'Invalid JSON request body.' } }, 400);
   }
 
-  const model = ALLOWED_MODELS.has(body.model) ? body.model : 'gemini-2.5-flash';
+  const requestedModel = typeof body.model === 'string' && MODEL_PATTERN.test(body.model.trim())
+    ? body.model.trim()
+    : DEFAULT_MODEL;
+  const modelsToTry = requestedModel === FALLBACK_MODEL ? [requestedModel] : [requestedModel, FALLBACK_MODEL];
+
   const payload = {
     system_instruction: body.system_instruction,
     contents: body.contents,
     generationConfig: body.generationConfig || { temperature: 0.4, maxOutputTokens: 2048 }
   };
 
-  const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
   const failures = [];
 
-  for (let i = 0; i < keys.length; i++) {
-    try {
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': keys[i]
-        },
-        body: JSON.stringify(payload)
-      });
+  for (const model of modelsToTry) {
+    const url = `${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`;
+    for (let i = 0; i < keys.length; i++) {
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': keys[i]
+          },
+          body: JSON.stringify(payload)
+        });
 
-      const data = await resp.json().catch(() => null);
-      if (resp.ok && data?.candidates?.length) {
-        return jsonResponse(data, 200);
+        const data = await resp.json().catch(() => null);
+        if (resp.ok && data?.candidates?.length) {
+          return jsonResponse(data, 200);
+        }
+
+        const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+        failures.push(`${model} / Key #${i + 1}: ${errMsg}`);
+
+        // If model is 404, break inner key loop and try fallback model
+        if (resp.status === 404) {
+          break;
+        }
+      } catch (err) {
+        failures.push(`${model} / Key #${i + 1}: ${err?.message || 'Network error'}`);
       }
-
-      const errMsg = data?.error?.message || `HTTP ${resp.status}`;
-      failures.push(`Key #${i + 1}: ${errMsg}`);
-
-      // Non-retryable model error
-      if (resp.status === 404) {
-        return jsonResponse({ error: { message: errMsg } }, 404);
-      }
-    } catch (err) {
-      failures.push(`Key #${i + 1}: ${err?.message || 'Network error'}`);
     }
   }
 

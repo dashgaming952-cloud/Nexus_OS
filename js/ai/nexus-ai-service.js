@@ -12,12 +12,12 @@
 
 import { formatContextForPrompt } from './nexus-ai-context.js';
 
-const CRED_STORAGE_KEY = 'nexus_ai_credentials_session_v1';
+const CRED_STORAGE_KEY = 'nexus_ai_credentials_session_v2';
 const CHAT_STORAGE_KEY = 'nexus_ai_conversations_session_v1';
 
 const DEFAULT_ENDPOINT = '/api/gemini';
 const DIRECT_GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3-flash-preview';
 const MAX_HISTORY_TURNS = 16;
 
 export const NEXUS_AI_SYSTEM_INSTRUCTION = `You are NEXUS AI, an expert Operating Systems professor and practical laboratory assistant integrated into NEXUS OS.
@@ -209,7 +209,7 @@ async function callGeminiOnce({ url, apiKey, payload, signal }) {
   }
 
   if (!response.ok) {
-    if ((response.status === 404 || response.status === 405) && url.endsWith('/api/gemini')) {
+    if ((response.status === 404 || response.status === 405 || response.status === 501) && url.endsWith('/api/gemini')) {
       throw {
         code: 'NO_WORKER_PROXY',
         retryable: false,
