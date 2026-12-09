@@ -6,7 +6,7 @@
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const DEFAULT_MODEL = 'gemini-3-flash-preview';
-const FALLBACK_MODEL = 'gemini-2.5-flash';
+const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const MODEL_PATTERN = /^gemini-[a-z0-9.-]+$/i;
 
 function collectSecretKeys(env) {

@@ -555,9 +555,9 @@ export function renderSettingsView(container) {
           <label class="form-label" for="ai-model-select">Gemini Model</label>
           <select id="ai-model-select" class="form-select">
             <option value="gemini-3-flash-preview" ${aiCfg.model === 'gemini-3-flash-preview' ? 'selected' : ''}>gemini-3-flash-preview (Recommended)</option>
+            <option value="gemini-3.5-flash-lite" ${aiCfg.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite</option>
             <option value="gemini-3-pro-preview" ${aiCfg.model === 'gemini-3-pro-preview' ? 'selected' : ''}>gemini-3-pro-preview</option>
             <option value="gemini-3.5-flash" ${aiCfg.model === 'gemini-3.5-flash' ? 'selected' : ''}>gemini-3.5-flash</option>
-            <option value="gemini-2.5-flash" ${aiCfg.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Fallback)</option>
           </select>
         </div>
         <div class="form-group">
