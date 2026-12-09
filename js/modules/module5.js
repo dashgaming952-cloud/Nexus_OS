@@ -18,6 +18,8 @@ import { renderDiskSeekSVG, renderDiskBlocksGridHTML } from '../simulations/disk
 import { markAttempted, markCompleted, getPracticalStatus } from '../progress.js';
 import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
+import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
+import { MODULE5_EXPLANATIONS } from '../explanations/module5-explanations.js';
 
 let activeController = null;
 
@@ -50,17 +52,29 @@ export function renderModule5(container, params = {}) {
       <button class="tab-btn ${initialTab === 'dir-struct' ? 'active' : ''}" data-tab="dir-struct">Directory Structures</button>
     </div>
 
+    <div id="m5-explanation"></div>
     <div id="m5-content"></div>
   `;
+
+  let renderedExpId = null;
+  const updateExplanation = practicalId => {
+    if (renderedExpId === practicalId) return;
+    renderedExpId = practicalId;
+    const expEl = container.querySelector('#m5-explanation');
+    if (expEl && MODULE5_EXPLANATIONS[practicalId]) {
+      expEl.innerHTML = renderExplanationHTML(practicalId, MODULE5_EXPLANATIONS[practicalId]);
+      bindExplanationToggles(expEl);
+    }
+  };
 
   const switchTab = key => {
     destroyModule5();
     container.querySelectorAll('#m5-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     const el = container.querySelector('#m5-content');
-    if (key === 'disk-sched') renderDiskSchedTab(el);
-    else if (key === 'file-alloc') renderFileAllocTab(el);
-    else if (key === 'file-ops') renderFileOpsTab(el);
-    else renderDirStructTab(el);
+    if (key === 'disk-sched') renderDiskSchedTab(el, updateExplanation);
+    else if (key === 'file-alloc') renderFileAllocTab(el, updateExplanation);
+    else if (key === 'file-ops') { updateExplanation('m5-file-ops'); renderFileOpsTab(el); }
+    else { updateExplanation('m5-dir-struct'); renderDirStructTab(el); }
   };
 
   container.querySelectorAll('#m5-tabs .tab-btn').forEach(btn => {
@@ -101,7 +115,7 @@ function bindVerifyBar(practicalId) {
   };
 }
 
-function renderDiskSchedTab(el) {
+function renderDiskSchedTab(el, updateExplanation) {
   const settings = getSettings();
   const ALGO_IDS = {
     fcfs: 'm5-disk-fcfs',
@@ -175,6 +189,7 @@ function renderDiskSchedTab(el) {
 
       const res = runDiskScheduling(queue, head, size, algo, dir);
       const practicalId = ALGO_IDS[algo];
+      if (updateExplanation) updateExplanation(practicalId);
       markAttempted(practicalId);
 
       document.getElementById('m5-ds-metrics').innerHTML = `
@@ -208,7 +223,7 @@ function renderDiskSchedTab(el) {
   run();
 }
 
-function renderFileAllocTab(el) {
+function renderFileAllocTab(el, updateExplanation) {
   const sampleFiles = [
     { name: 'kernel.bin', start: 0, length: 4 },
     { name: 'init.cfg', start: 6, length: 3 },
@@ -259,6 +274,7 @@ function renderFileAllocTab(el) {
         : method === 'linked'
         ? 'm5-linked-alloc'
         : 'm5-indexed-alloc';
+    if (updateExplanation) updateExplanation(practicalId);
     markAttempted(practicalId);
 
     document.getElementById('m5-fa-grid').innerHTML = renderDiskBlocksGridHTML(res.blocks);

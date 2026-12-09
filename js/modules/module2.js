@@ -23,6 +23,8 @@ import {
 import { markAttempted, markCompleted, getPracticalStatus } from '../progress.js';
 import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
+import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
+import { MODULE2_EXPLANATIONS } from '../explanations/module2-explanations.js';
 
 const ALGO_META = {
   fcfs: { id: 'm2-fcfs', name: 'FCFS (First-Come, First-Served)', desc: 'Non-preemptive FIFO queue ordered by arrival time.' },
@@ -73,6 +75,8 @@ export function renderModule2(container, params = {}) {
         )
         .join('')}
     </div>
+
+    <div id="m2-explanation"></div>
 
     <div class="split-lab">
       <div class="card">
@@ -204,6 +208,17 @@ export function renderModule2(container, params = {}) {
     }
   };
 
+  let renderedExpId = null;
+  const renderExplanation = practicalId => {
+    if (renderedExpId === practicalId) return;
+    renderedExpId = practicalId;
+    const expEl = document.getElementById('m2-explanation');
+    if (expEl) {
+      expEl.innerHTML = renderExplanationHTML(practicalId, MODULE2_EXPLANATIONS[practicalId]);
+      bindExplanationToggles(expEl);
+    }
+  };
+
   const syncCompletionUI = () => {
     const meta = ALGO_META[currentAlgo];
     const st = getPracticalStatus(meta.id);
@@ -227,6 +242,7 @@ export function renderModule2(container, params = {}) {
     const meta = ALGO_META[currentAlgo];
     document.getElementById('m2-algo-title').textContent = meta.name;
     document.getElementById('m2-algo-desc').textContent = meta.desc;
+    renderExplanation(meta.id);
 
     try {
       let output;

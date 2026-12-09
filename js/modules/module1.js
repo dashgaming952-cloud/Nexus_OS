@@ -9,6 +9,8 @@
 import { markAttempted, markCompleted, getPracticalStatus } from '../progress.js';
 import { escapeHTML, showToast } from '../navigation.js';
 import { createPlaybackController, renderPlaybackBarHTML, bindPlaybackBar } from '../simulations/process-simulation.js';
+import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
+import { MODULE1_EXPLANATIONS } from '../explanations/module1-explanations.js';
 
 let activeController = null;
 
@@ -38,15 +40,24 @@ export function renderModule1(container, params = {}) {
       <button class="tab-btn ${initialTab === 'fork' ? 'active' : ''}" data-tab="fork">3. Context Switch & fork() Tree</button>
     </div>
 
+    <div id="m1-explanation"></div>
     <div id="m1-tab-content"></div>
   `;
 
   const tabBtns = container.querySelectorAll('.tab-btn');
   const contentEl = container.querySelector('#m1-tab-content');
+  const expEl = container.querySelector('#m1-explanation');
+
+  const TAB_IDS = { syscalls: 'm1-syscalls', pcb: 'm1-pcb', fork: 'm1-fork' };
 
   const switchTab = tab => {
     destroyModule1();
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const pid = TAB_IDS[tab];
+    if (expEl && pid) {
+      expEl.innerHTML = renderExplanationHTML(pid, MODULE1_EXPLANATIONS[pid]);
+      bindExplanationToggles(expEl);
+    }
     if (tab === 'syscalls') renderSyscallsTab(contentEl);
     else if (tab === 'pcb') renderPCBTab(contentEl);
     else renderForkTab(contentEl);

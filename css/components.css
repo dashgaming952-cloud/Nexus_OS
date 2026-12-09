@@ -411,3 +411,130 @@
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   Explanation Toggle & Expandable Teaching Block
+   ========================================================================== */
+
+.explanation-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+}
+
+.explanation-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  background: var(--bg-subtle);
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast);
+}
+
+.explanation-toggle:hover {
+  background: var(--bg-muted);
+}
+
+.explanation-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.explanation-toggle-hint {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.explanation-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease;
+}
+
+.explanation-box.open .explanation-body {
+  grid-template-rows: 1fr;
+}
+
+.explanation-inner {
+  overflow: hidden;
+}
+
+.explanation-content {
+  padding: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.exp-section h4 {
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-teal);
+  margin: 0 0 6px;
+}
+
+.exp-section p {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+}
+
+.exp-section p:last-child {
+  margin-bottom: 0;
+}
+
+.exp-section ul,
+.exp-section ol {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  color: var(--text-secondary);
+}
+
+.exp-section li {
+  margin-bottom: 4px;
+}
+
+.exp-formula {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  color: var(--text-primary);
+  margin: 6px 0;
+  overflow-x: auto;
+}
+
+.exp-complexity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.exp-complexity-pill {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+

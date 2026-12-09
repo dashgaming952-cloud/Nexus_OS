@@ -27,6 +27,8 @@ import {
 import { markAttempted, markCompleted, getPracticalStatus } from '../progress.js';
 import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
+import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
+import { MODULE4_EXPLANATIONS } from '../explanations/module4-explanations.js';
 
 let activeController = null;
 
@@ -60,18 +62,30 @@ export function renderModule4(container, params = {}) {
       <button class="tab-btn ${initialTab === 'frame-alloc' ? 'active' : ''}" data-tab="frame-alloc">Frame Allocation</button>
     </div>
 
+    <div id="m4-explanation"></div>
     <div id="m4-content"></div>
   `;
+
+  let renderedExpId = null;
+  const updateExplanation = practicalId => {
+    if (renderedExpId === practicalId) return;
+    renderedExpId = practicalId;
+    const expEl = container.querySelector('#m4-explanation');
+    if (expEl && MODULE4_EXPLANATIONS[practicalId]) {
+      expEl.innerHTML = renderExplanationHTML(practicalId, MODULE4_EXPLANATIONS[practicalId]);
+      bindExplanationToggles(expEl);
+    }
+  };
 
   const switchTab = key => {
     destroyModule4();
     container.querySelectorAll('#m4-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     const el = container.querySelector('#m4-content');
-    if (key === 'contiguous') renderContiguousTab(el);
-    else if (key === 'paging') renderPagingTab(el);
-    else if (key === 'segmentation') renderSegmentationTab(el);
-    else if (key === 'replacement') renderReplacementTab(el);
-    else renderFrameAllocTab(el);
+    if (key === 'contiguous') renderContiguousTab(el, updateExplanation);
+    else if (key === 'paging') { updateExplanation('m4-paging'); renderPagingTab(el); }
+    else if (key === 'segmentation') { updateExplanation('m4-segmentation'); renderSegmentationTab(el); }
+    else if (key === 'replacement') renderReplacementTab(el, updateExplanation);
+    else { updateExplanation('m4-frame-alloc'); renderFrameAllocTab(el); }
   };
 
   container.querySelectorAll('#m4-tabs .tab-btn').forEach(btn => {
@@ -112,7 +126,7 @@ function bindVerifyBar(practicalId) {
   };
 }
 
-function renderContiguousTab(el) {
+function renderContiguousTab(el, updateExplanation) {
   el.innerHTML = `
     <div class="split-lab">
       <div class="card">
@@ -160,6 +174,7 @@ function renderContiguousTab(el) {
 
       const res = allocateMemory(blocks, procs, strat);
       const practicalId = strat === 'first-fit' ? 'm4-first-fit' : strat === 'best-fit' ? 'm4-best-fit' : 'm4-worst-fit';
+      if (updateExplanation) updateExplanation(practicalId);
       markAttempted(practicalId);
 
       document.getElementById('m4-fit-map').innerHTML = renderMemoryBlocksHTML(res.blocksState);
@@ -319,7 +334,7 @@ function renderSegmentationTab(el) {
   run();
 }
 
-function renderReplacementTab(el) {
+function renderReplacementTab(el, updateExplanation) {
   const settings = getSettings();
   const ALGO_IDS = {
     fifo: 'm4-fifo',
@@ -381,6 +396,7 @@ function renderReplacementTab(el) {
       const res = runPageReplacement(refs, frames, algo);
 
       const practicalId = ALGO_IDS[algo];
+      if (updateExplanation) updateExplanation(practicalId);
       markAttempted(practicalId);
 
       document.getElementById('m4-pr-metrics').innerHTML = `
