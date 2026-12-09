@@ -1,0 +1,348 @@
+/* ==========================================================================
+   NEXUS OS — Module-Specific Simulation & Diagram Styles
+   ========================================================================== */
+
+/* Gantt Chart */
+.gantt-container {
+  overflow-x: auto;
+  padding: var(--space-3) 0;
+}
+
+.gantt-track {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.gantt-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 2px;
+  min-width: 28px;
+  transition: opacity 150ms ease, transform 150ms ease;
+  position: relative;
+}
+
+.gantt-block.idle {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  border-right-color: var(--border-subtle);
+}
+
+.gantt-block.dimmed {
+  opacity: 0.25;
+}
+
+.gantt-block.active-step {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+
+.gantt-timeline {
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.gantt-tick {
+  position: relative;
+}
+
+/* Process State Diagram & PCB */
+.state-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.state-node {
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.state-node.active {
+  background: var(--accent-teal);
+  color: #FFFFFF;
+  border-color: var(--accent-teal);
+  box-shadow: var(--shadow-sm);
+}
+
+.state-arrow {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.pcb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.pcb-field {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.pcb-field-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.pcb-field-val {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* Syscall Flow */
+.syscall-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.pipeline-stage {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.pipeline-stage.active {
+  background: var(--accent-primary);
+  color: var(--text-inverse);
+  border-color: var(--accent-primary);
+}
+
+/* Synchronization Visuals */
+.buffer-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: var(--space-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.buffer-slot {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.buffer-slot.filled {
+  border-style: solid;
+  border-color: var(--accent-teal);
+  background: var(--accent-teal-bg);
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+/* Memory Blocks Map */
+.memory-bar {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-subtle);
+  margin: var(--space-3) 0;
+}
+
+.memory-segment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border-strong);
+  padding: 6px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.memory-segment:last-child {
+  border-right: none;
+}
+
+.memory-segment.allocated {
+  background: var(--accent-teal-bg);
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+.memory-segment.free {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+.memory-segment.internal-frag {
+  background: var(--accent-amber-bg);
+  color: var(--accent-amber);
+}
+
+/* Page Replacement Frame Table */
+.frame-matrix {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding: var(--space-2) 0;
+}
+
+.frame-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 46px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.frame-col.dimmed {
+  opacity: 0.25;
+}
+
+.frame-col.current {
+  outline: 2px solid var(--accent-primary);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.frame-ref {
+  font-weight: 700;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.frame-cell {
+  padding: 6px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  min-height: 30px;
+}
+
+.frame-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+}
+
+.frame-status.fault {
+  background: var(--accent-red-bg);
+  color: var(--accent-red);
+}
+
+.frame-status.hit {
+  background: var(--accent-green-bg);
+  color: var(--accent-green);
+}
+
+/* Disk Block Grid (File Allocation) */
+.disk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.disk-block {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  padding: 6px 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.disk-block.used {
+  background: var(--accent-teal-bg);
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+  font-weight: 600;
+}
+
+.disk-block.index-block {
+  background: var(--accent-amber-bg);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  font-weight: 700;
+}
+
+/* SVG Chart Wrapper */
+.svg-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  padding: var(--space-3);
+}
+
+.log-console {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.log-entry {
+  color: var(--text-secondary);
+}
+
+.log-entry strong {
+  color: var(--text-primary);
+}

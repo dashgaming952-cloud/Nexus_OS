@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS OS — Interactive Operating Systems Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/nexus-logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/modules.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div id="sidebar-brand" class="sidebar-brand" role="button" tabindex="0">
+        <img src="assets/icons/nexus-logo.svg" alt="NEXUS OS Logo" />
+        <div>
+          <div class="brand-title">NEXUS OS</div>
+          <div class="brand-subtitle">v2.0 STATIC LAB</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Workspace</div>
+          <ul class="nav-list">
+            <li><button type="button" class="nav-item-btn" data-route="landing"><span class="nav-item-left"><span class="nav-label">Overview</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="dashboard"><span class="nav-item-left"><span class="nav-label">Dashboard</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="lab"><span class="nav-item-left"><span class="nav-label">Practical Laboratory</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="playground"><span class="nav-item-left"><span class="nav-label">Algorithm Playground</span></span></button></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-section-label">OS Modules</div>
+          <ul class="nav-list">
+            <li><button type="button" class="nav-item-btn" data-route="module-1"><span class="nav-item-left"><span class="nav-module-num">01</span><span class="nav-label">OS &amp; Processes</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="module-2"><span class="nav-item-left"><span class="nav-module-num">02</span><span class="nav-label">CPU Scheduling</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="module-3"><span class="nav-item-left"><span class="nav-module-num">03</span><span class="nav-label">Sync &amp; Deadlocks</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="module-4"><span class="nav-item-left"><span class="nav-module-num">04</span><span class="nav-label">Memory &amp; Paging</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="module-5"><span class="nav-item-left"><span class="nav-module-num">05</span><span class="nav-label">Files &amp; Disk I/O</span></span></button></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-section-label">System</div>
+          <ul class="nav-list">
+            <li><button type="button" class="nav-item-btn" data-route="progress"><span class="nav-item-left"><span class="nav-label">Progress Tracker</span></span></button></li>
+            <li><button type="button" class="nav-item-btn" data-route="settings"><span class="nav-item-left"><span class="nav-label">Settings</span></span></button></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        100% Client-Side Static App<br />
+        Progress stored in <code>localStorage</code>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Open Navigation">☰ Menu</button>
+          <div class="breadcrumb">
+            <span>NEXUS OS</span>
+            <span>/</span>
+            <span id="breadcrumb-current" class="breadcrumb-current">Overview</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="topbar-progress-badge" class="badge badge-teal">0/32 Completed</span>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <noscript>
+          <div class="callout callout-warning">JavaScript is required to run NEXUS OS simulations.</div>
+        </noscript>
+        <div id="file-protocol-warning" class="callout callout-warning hidden">
+          <strong>Local HTTP Server Required for ES Modules:</strong> You opened <code>index.html</code> via
+          <code>file://</code>. Modern browsers block ES module imports over <code>file://</code>. Serve this folder
+          with any static HTTP server (e.g. <code>python -m http.server 8080</code>) or deploy to Cloudflare Pages /
+          GitHub Pages / Netlify / Vercel.
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      var warn = document.getElementById('file-protocol-warning');
+      if (warn) warn.classList.remove('hidden');
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
