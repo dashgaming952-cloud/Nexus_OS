@@ -53,9 +53,15 @@ export function loadAIConfig() {
       return { keys: [], endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL };
     }
     const parsed = JSON.parse(raw);
+    const keys = parseApiKeys(parsed.keys);
+    let endpoint = (parsed.endpoint && String(parsed.endpoint).trim()) || DEFAULT_ENDPOINT;
+    // Migrate stale sessionStorage that had direct Google endpoint with no keys
+    if (keys.length === 0 && endpoint === DIRECT_GEMINI_ENDPOINT) {
+      endpoint = DEFAULT_ENDPOINT;
+    }
     return {
-      keys: parseApiKeys(parsed.keys),
-      endpoint: (parsed.endpoint && String(parsed.endpoint).trim()) || DEFAULT_ENDPOINT,
+      keys,
+      endpoint,
       model: (parsed.model && String(parsed.model).trim()) || DEFAULT_MODEL
     };
   } catch {
@@ -203,6 +209,13 @@ async function callGeminiOnce({ url, apiKey, payload, signal }) {
   }
 
   if (!response.ok) {
+    if ((response.status === 404 || response.status === 405) && url.endsWith('/api/gemini')) {
+      throw {
+        code: 'NO_WORKER_PROXY',
+        retryable: false,
+        message: 'Cloudflare Worker /api/gemini is not running here (you are likely on a local static server). Deploy to Cloudflare Workers with Secrets, or in Settings set Endpoint URL to https://generativelanguage.googleapis.com/v1beta/models and paste a session key.'
+      };
+    }
     throw classifyHttpError(response.status, data);
   }
 
