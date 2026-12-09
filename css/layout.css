@@ -222,6 +222,10 @@
   align-items: start;
 }
 
+.split-lab > * {
+  min-width: 0;
+}
+
 .page-header {
   display: flex;
   align-items: flex-start;

@@ -1,10 +1,10 @@
 /* ==========================================================================
-   NEXUS OS — Responsive Breakpoints
+   NEXUS OS — Responsive Breakpoints (Tablet & Mobile)
    ========================================================================== */
 
 @media (max-width: 1120px) {
   .split-lab {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .grid-4 {
@@ -45,6 +45,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   .main-content {
@@ -52,14 +53,35 @@
   }
 
   .topbar {
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .topbar-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumb-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
   }
 
   .grid-2,
   .grid-3,
   .grid-4,
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .landing-hero {
@@ -72,5 +94,117 @@
 
   .page-header {
     flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .page-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .header-verify {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .svg-chart-wrap svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .main-content {
+    padding: var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Hide "NEXUS OS /" prefix in topbar on small phones */
+  .breadcrumb > span:not(.breadcrumb-current) {
+    display: none;
+  }
+
+  /* Horizontal scrollable tab bar so multi-tab modules stay compact */
+  .tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Playback bar stacks cleanly */
+  .playback-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+  }
+
+  .playback-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .playback-buttons .btn {
+    width: 100%;
+  }
+
+  .playback-status {
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .pcb-grid,
+  .syscall-pipeline {
+    grid-template-columns: 1fr;
+  }
+
+  .explanation-toggle-label {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .explanation-content {
+    padding: var(--space-4);
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toast {
+    text-align: center;
   }
 }
