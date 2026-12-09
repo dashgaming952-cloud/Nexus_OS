@@ -65,6 +65,10 @@ export function renderModule2(container, params = {}) {
         <h1>CPU Scheduling Laboratory</h1>
         <p>Configure process workloads, execute all 8 scheduling algorithms, and inspect step-by-step Gantt charts.</p>
       </div>
+      <div class="header-verify">
+        <span class="badge" id="m2-practical-badge">PENDING</span>
+        <button type="button" class="btn btn-teal btn-sm" id="m2-mark-complete">Mark Practical Completed</button>
+      </div>
     </div>
 
     <div class="tabs-bar" id="m2-tabs">
@@ -75,8 +79,6 @@ export function renderModule2(container, params = {}) {
         )
         .join('')}
     </div>
-
-    <div id="m2-explanation"></div>
 
     <div class="split-lab">
       <div class="card">
@@ -116,7 +118,6 @@ export function renderModule2(container, params = {}) {
               <h3 class="card-title" id="m2-algo-title"></h3>
               <p class="card-subtitle" id="m2-algo-desc"></p>
             </div>
-            <span class="badge" id="m2-practical-badge">PENDING</span>
           </div>
 
           ${renderPlaybackBarHTML('m2-sim', 'Segment')}
@@ -128,12 +129,12 @@ export function renderModule2(container, params = {}) {
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Process Metrics Table</h3>
-            <button type="button" class="btn btn-teal btn-sm" id="m2-mark-complete">Mark Practical Completed</button>
           </div>
           <div class="table-wrap" id="m2-results-table"></div>
         </div>
       </div>
     </div>
+    <div id="m2-explanation"></div>
   `;
 
   const renderProcessTable = () => {

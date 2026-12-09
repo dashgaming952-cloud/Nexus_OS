@@ -538,3 +538,18 @@
   color: var(--text-primary);
 }
 
+/* Top Header Practical Verification Bar */
+.header-verify {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.explanation-box {
+  margin-top: var(--space-5);
+  margin-bottom: 0;
+}
+

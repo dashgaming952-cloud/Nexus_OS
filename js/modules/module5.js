@@ -43,6 +43,7 @@ export function renderModule5(container, params = {}) {
         <h1>File Systems & Disk Scheduling</h1>
         <p>Virtual file operations, directory hierarchies, contiguous/linked/indexed allocation, and 6 disk arm schedulers.</p>
       </div>
+      <div class="header-verify" id="m5-header-verify"></div>
     </div>
 
     <div class="tabs-bar" id="m5-tabs">
@@ -52,12 +53,33 @@ export function renderModule5(container, params = {}) {
       <button class="tab-btn ${initialTab === 'dir-struct' ? 'active' : ''}" data-tab="dir-struct">Directory Structures</button>
     </div>
 
-    <div id="m5-explanation"></div>
     <div id="m5-content"></div>
+    <div id="m5-explanation"></div>
   `;
+
+  const syncHeaderVerify = practicalId => {
+    const hv = container.querySelector('#m5-header-verify');
+    if (!hv || !practicalId) return;
+    const st = getPracticalStatus(practicalId);
+    hv.innerHTML = `
+      <span class="badge ${st === 'completed' ? 'badge-success' : st === 'attempted' ? 'badge-info' : ''}" id="m5-st-${practicalId}">${st.toUpperCase()}</span>
+      <button type="button" class="btn btn-teal btn-sm" id="m5-done-${practicalId}" ${st === 'completed' ? 'disabled' : ''}>
+        ${st === 'completed' ? 'Completed' : 'Mark Practical Completed'}
+      </button>
+    `;
+    const btn = document.getElementById(`m5-done-${practicalId}`);
+    if (btn) {
+      btn.onclick = () => {
+        markCompleted(practicalId);
+        syncHeaderVerify(practicalId);
+        showToast('Practical marked completed!');
+      };
+    }
+  };
 
   let renderedExpId = null;
   const updateExplanation = practicalId => {
+    syncHeaderVerify(practicalId);
     if (renderedExpId === practicalId) return;
     renderedExpId = practicalId;
     const expEl = container.querySelector('#m5-explanation');
@@ -84,36 +106,11 @@ export function renderModule5(container, params = {}) {
   switchTab(initialTab);
 }
 
-function renderVerifyBar(practicalId) {
-  const st = getPracticalStatus(practicalId);
-  return `
-    <div class="card" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        <strong>Practical Status:</strong>
-        <span class="badge ${st === 'completed' ? 'badge-success' : st === 'attempted' ? 'badge-info' : ''}" id="m5-st-${practicalId}">${st.toUpperCase()}</span>
-      </div>
-      <button type="button" class="btn btn-teal btn-sm" id="m5-done-${practicalId}" ${st === 'completed' ? 'disabled' : ''}>
-        ${st === 'completed' ? 'Completed' : 'Mark Practical Completed'}
-      </button>
-    </div>
-  `;
+function renderVerifyBar() {
+  return '';
 }
 
-function bindVerifyBar(practicalId) {
-  const btn = document.getElementById(`m5-done-${practicalId}`);
-  if (!btn) return;
-  btn.onclick = () => {
-    markCompleted(practicalId);
-    btn.disabled = true;
-    btn.textContent = 'Completed';
-    const badge = document.getElementById(`m5-st-${practicalId}`);
-    if (badge) {
-      badge.className = 'badge badge-success';
-      badge.textContent = 'COMPLETED';
-    }
-    showToast('Practical marked completed!');
-  };
-}
+function bindVerifyBar() {}
 
 function renderDiskSchedTab(el, updateExplanation) {
   const settings = getSettings();

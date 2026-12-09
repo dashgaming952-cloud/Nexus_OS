@@ -71,6 +71,7 @@ export function renderModule3(container, params = {}) {
         <h1>Synchronization & Deadlocks</h1>
         <p>Interactive critical-section protocols, classical synchronization problems, RAG cycle detection, and Banker's safety checks.</p>
       </div>
+      <div class="header-verify" id="m3-header-verify"></div>
     </div>
 
     <div class="tabs-bar" id="m3-tabs">
@@ -79,14 +80,35 @@ export function renderModule3(container, params = {}) {
       ).join('')}
     </div>
 
-    <div id="m3-explanation"></div>
     <div id="m3-content"></div>
+    <div id="m3-explanation"></div>
   `;
+
+  const syncHeaderVerify = practicalId => {
+    const hv = container.querySelector('#m3-header-verify');
+    if (!hv || !practicalId) return;
+    const st = getPracticalStatus(practicalId);
+    hv.innerHTML = `
+      <span class="badge ${st === 'completed' ? 'badge-success' : st === 'attempted' ? 'badge-info' : ''}" id="m3-st-${practicalId}">${st.toUpperCase()}</span>
+      <button type="button" class="btn btn-teal btn-sm" id="m3-done-${practicalId}" ${st === 'completed' ? 'disabled' : ''}>
+        ${st === 'completed' ? 'Completed' : 'Mark Practical Completed'}
+      </button>
+    `;
+    const btn = document.getElementById(`m3-done-${practicalId}`);
+    if (btn) {
+      btn.onclick = () => {
+        markCompleted(practicalId);
+        syncHeaderVerify(practicalId);
+        showToast('Practical marked completed!');
+      };
+    }
+  };
 
   const switchTab = key => {
     destroyModule3();
     container.querySelectorAll('#m3-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     const tabMeta = TABS.find(t => t.key === key);
+    if (tabMeta) syncHeaderVerify(tabMeta.id);
     const expEl = container.querySelector('#m3-explanation');
     if (tabMeta && expEl) {
       expEl.innerHTML = renderExplanationHTML(tabMeta.id, MODULE3_EXPLANATIONS[tabMeta.id]);
@@ -110,36 +132,11 @@ export function renderModule3(container, params = {}) {
   switchTab(initialTab);
 }
 
-function completionFooterHTML(practicalId) {
-  const st = getPracticalStatus(practicalId);
-  return `
-    <div class="card" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        <strong>Practical Status:</strong>
-        <span class="badge ${st === 'completed' ? 'badge-success' : st === 'attempted' ? 'badge-info' : ''}" id="m3-st-${practicalId}">${st.toUpperCase()}</span>
-      </div>
-      <button type="button" class="btn btn-teal btn-sm" id="m3-done-${practicalId}" ${st === 'completed' ? 'disabled' : ''}>
-        ${st === 'completed' ? 'Completed' : 'Mark Practical Completed'}
-      </button>
-    </div>
-  `;
+function completionFooterHTML() {
+  return '';
 }
 
-function bindCompletionFooter(practicalId) {
-  const btn = document.getElementById(`m3-done-${practicalId}`);
-  if (!btn) return;
-  btn.onclick = () => {
-    markCompleted(practicalId);
-    btn.disabled = true;
-    btn.textContent = 'Completed';
-    const badge = document.getElementById(`m3-st-${practicalId}`);
-    if (badge) {
-      badge.className = 'badge badge-success';
-      badge.textContent = 'COMPLETED';
-    }
-    showToast('Practical marked completed!');
-  };
-}
+function bindCompletionFooter() {}
 
 function renderPetersonTab(el) {
   const sequence = ['P0_ENTER', 'P1_ENTER', 'P0_EXIT', 'P1_EXIT'];

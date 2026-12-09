@@ -32,6 +32,7 @@ export function renderModule1(container, params = {}) {
         <h1>OS Fundamentals & Process Management</h1>
         <p>Explore dual-mode execution, system call traps, Process Control Blocks (PCB), and fork() process trees.</p>
       </div>
+      <div class="header-verify" id="m1-header-verify"></div>
     </div>
 
     <div class="tabs-bar" role="tablist">
@@ -40,20 +41,47 @@ export function renderModule1(container, params = {}) {
       <button class="tab-btn ${initialTab === 'fork' ? 'active' : ''}" data-tab="fork">3. Context Switch & fork() Tree</button>
     </div>
 
-    <div id="m1-explanation"></div>
     <div id="m1-tab-content"></div>
+    <div id="m1-explanation"></div>
   `;
 
   const tabBtns = container.querySelectorAll('.tab-btn');
   const contentEl = container.querySelector('#m1-tab-content');
   const expEl = container.querySelector('#m1-explanation');
+  const headerVerifyEl = container.querySelector('#m1-header-verify');
 
   const TAB_IDS = { syscalls: 'm1-syscalls', pcb: 'm1-pcb', fork: 'm1-fork' };
+
+  const syncHeaderVerify = pid => {
+    if (!headerVerifyEl || !pid) return;
+    const status = getPracticalStatus(pid);
+    headerVerifyEl.innerHTML = `
+      <span class="badge ${status === 'completed' ? 'badge-success' : status === 'attempted' ? 'badge-info' : ''}" id="p-status-${pid}">
+        ${status.toUpperCase()}
+      </span>
+      <button type="button" class="btn btn-teal btn-sm" id="complete-${pid}" ${status === 'completed' ? 'disabled' : ''}>
+        ${status === 'completed' ? 'Completed' : 'Mark Practical Completed'}
+      </button>
+    `;
+    const btn = document.getElementById(`complete-${pid}`);
+    if (btn) {
+      btn.onclick = () => {
+        if (getPracticalStatus(pid) === 'pending') {
+          showToast('Run the simulation at least once before marking completed.');
+          return;
+        }
+        markCompleted(pid);
+        syncHeaderVerify(pid);
+        showToast('Practical marked as completed!');
+      };
+    }
+  };
 
   const switchTab = tab => {
     destroyModule1();
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const pid = TAB_IDS[tab];
+    syncHeaderVerify(pid);
     if (expEl && pid) {
       expEl.innerHTML = renderExplanationHTML(pid, MODULE1_EXPLANATIONS[pid]);
       bindExplanationToggles(expEl);
@@ -70,41 +98,18 @@ export function renderModule1(container, params = {}) {
   switchTab(initialTab);
 }
 
-function renderCompletionBar(practicalId) {
-  const status = getPracticalStatus(practicalId);
-  return `
-    <div class="card" style="margin-top: 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <div>
-        <strong>Practical Verification:</strong>
-        <span class="badge ${status === 'completed' ? 'badge-success' : status === 'attempted' ? 'badge-info' : ''}" id="p-status-${practicalId}">
-          ${status.toUpperCase()}
-        </span>
-      </div>
-      <button type="button" class="btn btn-teal btn-sm" id="complete-${practicalId}" ${status === 'completed' ? 'disabled' : ''}>
-        ${status === 'completed' ? 'Completed' : 'Mark Practical Completed'}
-      </button>
-    </div>
-  `;
+function renderCompletionBar() {
+  return '';
 }
 
 function bindCompletionBar(practicalId) {
-  const btn = document.getElementById(`complete-${practicalId}`);
-  if (!btn) return;
-  btn.onclick = () => {
-    if (getPracticalStatus(practicalId) === 'pending') {
-      showToast('Run the simulation at least once before marking completed.');
-      return;
-    }
-    markCompleted(practicalId);
-    btn.disabled = true;
-    btn.textContent = 'Completed';
-    const badge = document.getElementById(`p-status-${practicalId}`);
-    if (badge) {
-      badge.className = 'badge badge-success';
-      badge.textContent = 'COMPLETED';
-    }
-    showToast('Practical marked as completed!');
-  };
+  // Synced in top header; listen for progress updates
+  const badge = document.getElementById(`p-status-${practicalId}`);
+  if (badge) {
+    const st = getPracticalStatus(practicalId);
+    badge.className = `badge ${st === 'completed' ? 'badge-success' : st === 'attempted' ? 'badge-info' : ''}`;
+    badge.textContent = st.toUpperCase();
+  }
 }
 
 function renderSyscallsTab(el) {
