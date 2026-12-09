@@ -17,6 +17,12 @@ import {
   resetProgress,
   exportStateJSON
 } from './storage.js';
+import {
+  loadAIConfig,
+  saveAIConfig,
+  clearAIConfig,
+  testGeminiConnection
+} from './ai/nexus-ai-service.js';
 import { navigateTo, escapeHTML, showToast } from './navigation.js';
 import {
   fcfs,
@@ -471,16 +477,17 @@ export function renderProgressView(container) {
 
 export function renderSettingsView(container) {
   const s = getSettings();
+  const aiCfg = loadAIConfig();
 
   container.innerHTML = `
     <div class="page-header">
       <div>
         <h1>Settings & Local Storage</h1>
-        <p>Configure appearance, simulation speed, and manage local browser storage.</p>
+        <p>Configure appearance, simulation speed, Gemini AI session credentials, and local browser storage.</p>
       </div>
     </div>
 
-    <div class="grid-2">
+    <div class="grid-2" style="margin-bottom:20px;">
       <div class="card">
         <h3 class="card-title">Preferences</h3>
         <div class="form-group" style="margin-top:12px;">
@@ -525,6 +532,51 @@ export function renderSettingsView(container) {
         <button type="button" class="btn btn-danger btn-sm" id="set-reset">Reset All Progress</button>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">NEXUS AI — Gemini API Configuration</h3>
+          <p class="card-subtitle">Stored only in <code>sessionStorage</code> for this browser tab session.</p>
+        </div>
+        <span class="badge ${aiCfg.keys.length ? 'badge-success' : 'badge-warning'}" id="ai-cfg-badge">
+          ${aiCfg.keys.length ? `${aiCfg.keys.length} KEY(S) ACTIVE` : 'NO KEY SET'}
+        </span>
+      </div>
+
+      <div class="callout callout-warning" style="margin-bottom:14px;">
+        <strong>Prototype Security Notice:</strong> Browser-based API keys are visible in client memory/DevTools and are
+        <strong>not suitable for a public production deployment</strong>. Keys are never saved to <code>localStorage</code>
+        and are cleared when this tab closes. For production, point the API Endpoint URL below to a secure server-side proxy.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ai-keys-input">Gemini API Key(s) — one per line for automatic fallback (Key 1 → Key 2 → Key 3)</label>
+        <textarea id="ai-keys-input" class="form-textarea mono" rows="3" placeholder="Paste your Gemini API key(s) here...">${escapeHTML(aiCfg.keys.join('\n'))}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="ai-model-select">Gemini Model</label>
+          <select id="ai-model-select" class="form-select">
+            <option value="gemini-2.5-flash" ${aiCfg.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-2.5-pro" ${aiCfg.model === 'gemini-2.5-pro' ? 'selected' : ''}>gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash" ${aiCfg.model === 'gemini-2.0-flash' ? 'selected' : ''}>gemini-2.0-flash</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ai-endpoint-input">API Endpoint Base URL (or Proxy URL)</label>
+          <input id="ai-endpoint-input" class="form-input mono" value="${escapeHTML(aiCfg.endpoint)}" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="ai-cfg-save">Save for Session</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="ai-cfg-test">Test API Connection</button>
+        <button type="button" class="btn btn-danger btn-sm" id="ai-cfg-clear">Remove Key(s)</button>
+      </div>
+      <div id="ai-cfg-status" style="margin-top:12px;"></div>
+    </div>
   `;
 
   document.getElementById('set-save').onclick = () => {
@@ -542,5 +594,45 @@ export function renderSettingsView(container) {
       window.dispatchEvent(new CustomEvent('nexus:progress-updated'));
       showToast('Progress has been reset.');
     }
+  };
+
+  const syncBadge = cfg => {
+    const badge = document.getElementById('ai-cfg-badge');
+    if (badge) {
+      badge.className = `badge ${cfg.keys.length ? 'badge-success' : 'badge-warning'}`;
+      badge.textContent = cfg.keys.length ? `${cfg.keys.length} KEY(S) ACTIVE` : 'NO KEY SET';
+    }
+  };
+
+  document.getElementById('ai-cfg-save').onclick = () => {
+    const keys = document.getElementById('ai-keys-input').value;
+    const model = document.getElementById('ai-model-select').value;
+    const endpoint = document.getElementById('ai-endpoint-input').value;
+    const saved = saveAIConfig({ keys, model, endpoint });
+    syncBadge(saved);
+    document.getElementById('ai-cfg-status').innerHTML =
+      `<div class="callout callout-info">Saved ${saved.keys.length} key(s) for this browser session.</div>`;
+    showToast('Gemini API settings saved for this session.');
+  };
+
+  document.getElementById('ai-cfg-test').onclick = async () => {
+    const keys = document.getElementById('ai-keys-input').value;
+    const model = document.getElementById('ai-model-select').value;
+    const endpoint = document.getElementById('ai-endpoint-input').value;
+    const saved = saveAIConfig({ keys, model, endpoint });
+    syncBadge(saved);
+    const statusEl = document.getElementById('ai-cfg-status');
+    statusEl.innerHTML = '<div class="callout">Testing Gemini API connection...</div>';
+    const res = await testGeminiConnection();
+    statusEl.innerHTML = `<div class="callout ${res.ok ? 'callout-info' : 'callout-warning'}">${escapeHTML(res.message)}</div>`;
+  };
+
+  document.getElementById('ai-cfg-clear').onclick = () => {
+    clearAIConfig();
+    document.getElementById('ai-keys-input').value = '';
+    syncBadge(loadAIConfig());
+    document.getElementById('ai-cfg-status').innerHTML =
+      '<div class="callout">API key(s) removed from sessionStorage.</div>';
+    showToast('Gemini API key(s) removed.');
   };
 }

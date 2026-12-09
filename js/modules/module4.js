@@ -29,6 +29,7 @@ import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
 import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
 import { MODULE4_EXPLANATIONS } from '../explanations/module4-explanations.js';
+import { setAIContext } from '../ai/nexus-ai-context.js';
 
 let activeController = null;
 
@@ -90,6 +91,12 @@ export function renderModule4(container, params = {}) {
   let renderedExpId = null;
   const updateExplanation = practicalId => {
     syncHeaderVerify(practicalId);
+    setAIContext({
+      module: 'Module 04: Memory & Virtual Memory',
+      practicalId,
+      practicalTitle: MODULE4_EXPLANATIONS[practicalId]?.title || practicalId,
+      algorithm: practicalId.replace('m4-', '').toUpperCase()
+    });
     if (renderedExpId === practicalId) return;
     renderedExpId = practicalId;
     const expEl = container.querySelector('#m4-explanation');
@@ -395,6 +402,10 @@ function renderReplacementTab(el, updateExplanation) {
       const practicalId = ALGO_IDS[algo];
       if (updateExplanation) updateExplanation(practicalId);
       markAttempted(practicalId);
+      setAIContext({
+        inputs: { frames, referenceString: refs },
+        output: { faults: res.faults, hits: res.hits, faultRate: res.faultRate, hitRate: res.hitRate }
+      });
 
       document.getElementById('m4-pr-metrics').innerHTML = `
         <div class="metric-card"><div class="metric-label">Total Refs</div><div class="metric-value">${res.refs.length}</div></div>

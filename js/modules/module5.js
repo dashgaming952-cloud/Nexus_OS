@@ -20,6 +20,7 @@ import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
 import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
 import { MODULE5_EXPLANATIONS } from '../explanations/module5-explanations.js';
+import { setAIContext } from '../ai/nexus-ai-context.js';
 
 let activeController = null;
 
@@ -80,6 +81,12 @@ export function renderModule5(container, params = {}) {
   let renderedExpId = null;
   const updateExplanation = practicalId => {
     syncHeaderVerify(practicalId);
+    setAIContext({
+      module: 'Module 05: File Systems & Disk Scheduling',
+      practicalId,
+      practicalTitle: MODULE5_EXPLANATIONS[practicalId]?.title || practicalId,
+      algorithm: practicalId.replace('m5-', '').toUpperCase()
+    });
     if (renderedExpId === practicalId) return;
     renderedExpId = practicalId;
     const expEl = container.querySelector('#m5-explanation');
@@ -188,6 +195,10 @@ function renderDiskSchedTab(el, updateExplanation) {
       const practicalId = ALGO_IDS[algo];
       if (updateExplanation) updateExplanation(practicalId);
       markAttempted(practicalId);
+      setAIContext({
+        inputs: { head, diskSize: size, direction: dir, queue },
+        output: { totalSeek: res.totalSeek, avgSeek: res.avgSeek, sequence: res.sequence }
+      });
 
       document.getElementById('m5-ds-metrics').innerHTML = `
         <div class="metric-card"><div class="metric-label">Total Seek Distance</div><div class="metric-value">${res.totalSeek} cyl</div></div>

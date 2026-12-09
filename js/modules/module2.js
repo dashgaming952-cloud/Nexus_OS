@@ -25,6 +25,7 @@ import { getSettings } from '../storage.js';
 import { escapeHTML, showToast } from '../navigation.js';
 import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
 import { MODULE2_EXPLANATIONS } from '../explanations/module2-explanations.js';
+import { setAIContext } from '../ai/nexus-ai-context.js';
 
 const ALGO_META = {
   fcfs: { id: 'm2-fcfs', name: 'FCFS (First-Come, First-Served)', desc: 'Non-preemptive FIFO queue ordered by arrival time.' },
@@ -270,6 +271,14 @@ export function renderModule2(container, params = {}) {
 
       markAttempted(meta.id);
       syncCompletionUI();
+      setAIContext({
+        module: 'Module 02: CPU Scheduling',
+        practicalId: meta.id,
+        practicalTitle: meta.name,
+        algorithm: currentAlgo.toUpperCase(),
+        inputs: { processes },
+        output: { averages: output.averages, results: output.results, gantt: output.gantt }
+      });
 
       // Render metrics
       document.getElementById('m2-metrics').innerHTML = `

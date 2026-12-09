@@ -11,6 +11,7 @@ import { escapeHTML, showToast } from '../navigation.js';
 import { createPlaybackController, renderPlaybackBarHTML, bindPlaybackBar } from '../simulations/process-simulation.js';
 import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
 import { MODULE1_EXPLANATIONS } from '../explanations/module1-explanations.js';
+import { setAIContext } from '../ai/nexus-ai-context.js';
 
 let activeController = null;
 
@@ -82,6 +83,14 @@ export function renderModule1(container, params = {}) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     const pid = TAB_IDS[tab];
     syncHeaderVerify(pid);
+    setAIContext({
+      module: 'Module 01: OS Fundamentals & Processes',
+      practicalId: pid,
+      practicalTitle: MODULE1_EXPLANATIONS[pid]?.title || tab,
+      algorithm: tab,
+      inputs: null,
+      output: null
+    });
     if (expEl && pid) {
       expEl.innerHTML = renderExplanationHTML(pid, MODULE1_EXPLANATIONS[pid]);
       bindExplanationToggles(expEl);

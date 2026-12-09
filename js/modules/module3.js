@@ -39,6 +39,7 @@ import { markAttempted, markCompleted, getPracticalStatus } from '../progress.js
 import { escapeHTML, showToast } from '../navigation.js';
 import { renderExplanationHTML, bindExplanationToggles } from '../explanations/explanation-component.js';
 import { MODULE3_EXPLANATIONS } from '../explanations/module3-explanations.js';
+import { setAIContext } from '../ai/nexus-ai-context.js';
 
 const TABS = [
   { key: 'peterson', id: 'm3-peterson', label: "Peterson's" },
@@ -108,7 +109,17 @@ export function renderModule3(container, params = {}) {
     destroyModule3();
     container.querySelectorAll('#m3-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
     const tabMeta = TABS.find(t => t.key === key);
-    if (tabMeta) syncHeaderVerify(tabMeta.id);
+    if (tabMeta) {
+      syncHeaderVerify(tabMeta.id);
+      setAIContext({
+        module: 'Module 03: Synchronization & Deadlocks',
+        practicalId: tabMeta.id,
+        practicalTitle: tabMeta.label,
+        algorithm: tabMeta.label,
+        inputs: null,
+        output: null
+      });
+    }
     const expEl = container.querySelector('#m3-explanation');
     if (tabMeta && expEl) {
       expEl.innerHTML = renderExplanationHTML(tabMeta.id, MODULE3_EXPLANATIONS[tabMeta.id]);

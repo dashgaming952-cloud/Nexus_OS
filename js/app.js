@@ -24,6 +24,8 @@ import { renderModule2, destroyModule2 } from './modules/module2.js';
 import { renderModule3, destroyModule3 } from './modules/module3.js';
 import { renderModule4, destroyModule4 } from './modules/module4.js';
 import { renderModule5, destroyModule5 } from './modules/module5.js';
+import { renderAITutorView, destroyAITutorView, initFloatingAIDrawer } from './ai/nexus-ai-ui.js';
+import { resetPracticalContext } from './ai/nexus-ai-context.js';
 
 function destroyAllSimulations() {
   destroyModule1();
@@ -31,6 +33,7 @@ function destroyAllSimulations() {
   destroyModule3();
   destroyModule4();
   destroyModule5();
+  destroyAITutorView();
 }
 
 function updateTopbarProgress() {
@@ -48,6 +51,7 @@ function initApp() {
 
   registerRouteHandler((route, params) => {
     destroyAllSimulations();
+    resetPracticalContext(route, route.startsWith('module-') ? route.toUpperCase() : route);
     if (route === 'landing') renderLandingView(mainContent);
     else if (route === 'dashboard') renderDashboardView(mainContent);
     else if (route === 'module-1') renderModule1(mainContent, params);
@@ -57,6 +61,7 @@ function initApp() {
     else if (route === 'module-5') renderModule5(mainContent, params);
     else if (route === 'lab') renderLabView(mainContent);
     else if (route === 'playground') renderPlaygroundView(mainContent);
+    else if (route === 'ai-tutor') renderAITutorView(mainContent);
     else if (route === 'progress') renderProgressView(mainContent);
     else if (route === 'settings') renderSettingsView(mainContent);
     updateTopbarProgress();
@@ -79,6 +84,7 @@ function initApp() {
   window.addEventListener('hashchange', renderCurrentRoute);
   window.addEventListener('nexus:progress-updated', updateTopbarProgress);
 
+  initFloatingAIDrawer();
   renderCurrentRoute();
 }
 
